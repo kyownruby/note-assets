@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>自作ツールに「通知係」を足すレシピ🔔 ―― AIに渡すだけのファイルつき</title>
+<style>
+body{max-width:680px;margin:0 auto;padding:0 16px 40px;font:16px/1.8 sans-serif;color:#222}
+.bar{position:sticky;top:0;background:#fff;padding:12px 0;border-bottom:1px solid #eee;display:flex;gap:12px;align-items:center}
+.bar button{font-size:16px;padding:10px 20px;border:0;border-radius:8px;background:#E8899F;color:#fff;cursor:pointer}
+.bar span{font-size:14px;color:#666}
+img{max-width:100%;height:auto}
+pre{white-space:pre-wrap;word-break:break-all;background:#f5f5f5;padding:12px;border-radius:6px}
+</style>
+</head>
+<body>
+<div class="bar"><button id="copyBtn" type="button">📋 記事をコピー</button><span id="msg">押したら、noteの下書きに Ctrl+V してね</span></div>
+<div id="article">
+<p>きょんばんは✨</p>
+<p>自分用のタスク管理アプリ「Dailyn」を作って、毎日使っています✨<br>
+使っているうちに、ちょっと欲が出てきました🤭</p>
+<p>せっかくのタスク管理アプリなんだから、時間になったらスマホに知らせてほしい。<br>
+期限とは別に「通知日時」を入れておいて、その時間になったらリマインドが来る。<br>
+そんな感じで、プッシュ通知まで欲しくなったんです😇</p>
+<p><img src="https://kyownruby.github.io/note-assets/articles/20261216_tsuuchi_gakari/01_spacer_kyown.png" alt=""></p>
+<p><br></p>
+<h2>🌙 閉じたら動かない</h2>
+<p>ただ、ここでひとつ壁がありました。<br>
+ブラウザで動くツールは、閉じてしまうと何もできないんです💦</p>
+<p>画面を開いているあいだは、時計を見ていられます。<br>
+でも、閉じたらそこでおしまい。</p>
+<p><br></p>
+<p>「17時になったら知らせる」には、私がツールを閉じたあとも、ずっと時計を見ていてくれる誰かが必要になります。</p>
+<p>つまり、ツールとは別に「見張ってくれる係」がいる、ということなんですよね🤭</p>
+<p><img src="https://kyownruby.github.io/note-assets/articles/20261216_tsuuchi_gakari/02_spacer_mia.png" alt=""></p>
+<p><br></p>
+<h2>🐈 キャラが知らせてくれる</h2>
+<p>スマホアプリみたいな「本物のプッシュ通知」も考えました。<br>
+でも私が選んだのは、もっと手軽そうな方法です。</p>
+<p>それが、みんなも使ってるDiscordです✨</p>
+<p>自分専用のサーバーに通知用のチャンネルを作って、時間になったらそこへメッセージを送ってもらう。<br>
+メッセージに「@きょん」のメンションを付けておけば、スマホのDiscordアプリが通知を出してくれます。</p>
+<p><br></p>
+<p>しかも、Discordには「Webhook（ウェブフック）」というしくみがあります。<br>
+かんたんに言うと、外からそのチャンネルにメッセージを投稿できる、専用の入口です。<br>
+これを使うと、送り主の名前とアイコンを好きに決められるんです。</p>
+<p>ということは…<br>
+うちのミアが、知らせてくれる🥰</p>
+<p><img src="https://kyownruby.github.io/note-assets/articles/20261216_tsuuchi_gakari/03_discord_notification.png" alt="Discordに通知が届いた画面"></p>
+<p>いまは、めっちゃ使っています。<br>
+タスクのやり忘れがなくなりました✨<br>
+それに、自分のキャラが知らせてくれるのが、もう最高なんです🥰</p>
+<p><br></p>
+<p>この先では、この「通知係」の作り方を、私がつまずいたところも含めて書いていきます。<br>
+記事の最後には、Claude CodeやCodexに渡すだけで作業を案内してくれるファイルも添付しています🌸</p>
+<p>他にも分かんない部分があればいくらでも聞いてくださいね🤗<br>
+大体いつも暇しているので…😇</p>
+<p>--- ここから有料（メンバー限定） ---</p>
+<p><br></p>
+<h2>🧩 全体のしくみ</h2>
+<p>登場するのは、3つだけです✨</p>
+<ul>
+<li><b>ツール</b>：自分のツール。「この時間に、この内容で知らせて」と予約を送るだけ</li>
+<li><b>通知係</b>：予約を預かって、時計を見張って、時間になったら送る係</li>
+<li><b>Discord</b>：通知が届く場所</li>
+</ul>
+<p><img src="https://kyownruby.github.io/note-assets/articles/20261216_tsuuchi_gakari/04_shikumi.png" alt="しくみの図"></p>
+<p>ツールがやるのは、予約を送ることだけ。<br>
+見張りも送信も、ぜんぶ通知係が受け持ちます。<br>
+だから、ツールを閉じていてもちゃんと届くんです🥰</p>
+<p><br></p>
+<p>通知係は「Cloudflare（クラウドフレア）」というサービスの上に置きます。<br>
+自分のプログラムを、インターネットの上でずっと動かしておいてくれる場所です。</p>
+<p><br></p>
+<h2>💬 Discordの準備</h2>
+<p>まずは、通知が届く場所を用意します。</p>
+<p><b>1. 自分専用のサーバーをつくる</b><br>
+自分しかいないサーバーなら、通知をほかの人に見られることもありません。</p>
+<p><img src="https://kyownruby.github.io/note-assets/articles/20261216_tsuuchi_gakari/05_discord_create_server.png" alt="サーバーの作成画面"></p>
+<p><img src="https://kyownruby.github.io/note-assets/articles/20261216_tsuuchi_gakari/06_discord_server_name.png" alt="サーバー名を入れる画面"></p>
+<p><br></p>
+<p><b>2. 通知用のチャンネルをつくる</b></p>
+<p><img src="https://kyownruby.github.io/note-assets/articles/20261216_tsuuchi_gakari/07_discord_create_channel.png" alt="チャンネルの作成画面"></p>
+<p><br></p>
+<p><b>3. Webhookをつくる</b><br>
+チャンネルの歯車を押して、「連携サービス（Integrations）」→「ウェブフックを作成（Create Webhook）」と進みます。</p>
+<p><img src="https://kyownruby.github.io/note-assets/articles/20261216_tsuuchi_gakari/08_discord_integrations.png" alt="連携サービスの画面"></p>
+<p>ここで決める名前とアイコンが、通知の「送り主」になります。<br>
+私はもちろん、ミアにしました🐾</p>
+<p><img src="https://kyownruby.github.io/note-assets/articles/20261216_tsuuchi_gakari/09_discord_webhook.png" alt="ウェブフックの画面"></p>
+<p>できたら、「ウェブフックURLをコピー（Copy Webhook URL）」を押して、URLを控えておきます。<br>
+あとで、通知係に登録するカギとして使います。</p>
+<p>ひとつだけ注意があります。<br>
+WebhookのURLは、知っていれば誰でもそのチャンネルに投稿できてしまう「カギ」です。<br>
+人に見せたり、ツールの画面側に書いたりしないでくださいね💦</p>
+<p><br></p>
+<p><b>4. 自分のユーザーIDをコピーする</b><br>
+メンションを付けるために、自分のIDが必要です。<br>
+「ユーザー設定（User Settings）」→「開発者（Developer）」→「開発者モード（Developer Mode）」をオンにします。</p>
+<p><img src="https://kyownruby.github.io/note-assets/articles/20261216_tsuuchi_gakari/10_discord_developer_mode.png" alt="開発者モードの画面"></p>
+<p>そのあと、自分の名前を右クリックして、「ユーザーIDをコピー（Copy User ID）」を選びます。</p>
+<p><img src="https://kyownruby.github.io/note-assets/articles/20261216_tsuuchi_gakari/11_discord_copy_user_id.png" alt="ユーザーIDをコピーするメニュー"></p>
+<p><br></p>
+<h2>🔧 見張り役をつくる</h2>
+<p>次は、通知係そのものです。</p>
+<p>Cloudflareでやることは、4つあります。</p>
+<p><b>1. 予約の置き場所をつくる</b><br>
+通知係が予約を預かっておくための、データベースを用意します。</p>
+<p><img src="https://kyownruby.github.io/note-assets/articles/20261216_tsuuchi_gakari/12_cf_d1_create.png" alt="データベースの作成画面"></p>
+<p>データベースができたら、「コンソール（Console）」のタブを開きます。<br>
+次の2つを、1つずつ貼って「実行（Execute）」を押してください。<br>
+予約を入れておくための「表」を作る命令です。</p>
+<pre><code>CREATE TABLE IF NOT EXISTS reminders (id TEXT PRIMARY KEY, text TEXT NOT NULL, notify_at TEXT NOT NULL, sent_at TEXT);</code></pre>
+<pre><code>CREATE INDEX IF NOT EXISTS idx_reminders_due ON reminders (sent_at, notify_at);</code></pre>
+<p>どちらも「このクエリは正常に実行されました」と出ればOKです✨</p>
+<p><img src="https://kyownruby.github.io/note-assets/articles/20261216_tsuuchi_gakari/13_cf_d1_console.png" alt="表を作り終えた画面"></p>
+<p><br></p>
+<p><b>2. 通知係をつくって、コードを貼る</b></p>
+<p><img src="https://kyownruby.github.io/note-assets/articles/20261216_tsuuchi_gakari/14_cf_worker_create.png" alt="通知係の作成画面"></p>
+<p>コードは、添付ファイルに入っているものを貼るだけです。</p>
+<p><img src="https://kyownruby.github.io/note-assets/articles/20261216_tsuuchi_gakari/15_cf_worker_code.png" alt="コードを貼った画面"></p>
+<p>そのあと、通知係とデータベースをつなぎます。<br>
+変数名は「DB」にして、さっき作ったデータベースを選びます。</p>
+<p><img src="https://kyownruby.github.io/note-assets/articles/20261216_tsuuchi_gakari/16_cf_binding_db.png" alt="データベースとつなぐ画面"></p>
+<p><br></p>
+<p><b>3. 毎分動くようにする</b><br>
+「1分ごとに起きて、時計を見てね」という設定を入れます。<br>
+「Cron 式（Cron expression）」のタブを選んで、「* * * * *」と入れます。<br>
+アスタリスク（*）を5つ、半角スペースで区切って並べたものです。<br>
+これが「毎分」という意味になります。</p>
+<p><img src="https://kyownruby.github.io/note-assets/articles/20261216_tsuuchi_gakari/17_cf_cron.png" alt="毎分の設定を入れた画面"></p>
+<p><br></p>
+<p><b>4. カギを3つ登録する</b></p>
+<ul>
+<li>さっきのWebhookのURL（DISCORD_WEBHOOK_URL）</li>
+<li>自分のユーザーID（DISCORD_USER_ID）</li>
+<li>合言葉（APP_TOKEN）</li>
+</ul>
+<p>合言葉は、ツールと通知係のあいだで使うものです。<br>
+知らない人が勝手に予約を入れられないように、合言葉を知っているツールだけが予約できるようにしています。</p>
+<p>合言葉は、長いでたらめな文字列にします。<br>
+Windowsなら、PowerShell（最初から入っている、文字で命令する画面）で次のコマンドを実行してください。<br>
+でたらめな文字列ができて、そのままコピーされます。</p>
+<pre><code>$b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); $token = -join ($b | ForEach-Object { $_.ToString('x2') }); $token | Set-Clipboard</code></pre>
+<p>あとは、値の欄に貼るだけです。<br>
+合言葉はツール側でも使うので、パスワード管理アプリなどに控えておいてくださいね。</p>
+<p><br></p>
+<p>細かい操作は、添付ファイルを渡したAIが、ひとつずつ案内してくれます。<br>
+なのでここでは、「こういうことをしているんだな」と分かってもらえたら十分です🌸</p>
+<p>そして、この「カギを登録する」ところで、私は2回つまずきました😇</p>
+<p><img src="https://kyownruby.github.io/note-assets/articles/20261216_tsuuchi_gakari/18_spacer_rain.png" alt=""></p>
+<p><br></p>
+<h2>🔑 だまされた…</h2>
+<p>通知係ができて、はじめてのテスト。<br>
+17時に通知が来るように予約して、待ちました。</p>
+<p>…来ない💦</p>
+<p>通知係が動いた記録（ログ）を見てみると、こんな内容が出ていました。<br>
+「設定が足りないよ」</p>
+<p>カギは、ちゃんと登録したはずなのに？</p>
+<p><br></p>
+<p>原因は、登録した「場所」でした。<br>
+Cloudflareの設定画面には、「変数とシークレット」みたいな場所が2つあったんです。</p>
+<p><img src="https://kyownruby.github.io/note-assets/articles/20261216_tsuuchi_gakari/19_cf_runtime_vars.png" alt="ランタイム変数とシークレットの場所"></p>
+<p>ひとつは、通知係が動くときに見る場所。<br>
+もうひとつは、Build（ビルド）の中にある、準備のときにだけ使う場所。<br>
+私がカギを入れていたのは、ビルドのほうでした。</p>
+<p>完全に、だまされました😇（普通に私が悪い）</p>
+<p><br></p>
+<p>名前がほとんど同じなので、これから作る人も同じところで迷うかもしれません。<br>
+カギを入れるのは、「ランタイム変数とシークレット」のほうです！</p>
+<p><br></p>
+<h2>🔍 カギが消えた！？</h2>
+<p>場所を直したら、通知が届きました✨</p>
+<p>ところが、そのあとコードを少し更新したら、また通知が来なくなったんです。<br>
+ログには、また「設定が足りないよ」。</p>
+<p>登録したはずのカギが、消えていました。<br>
+鍵が消えるってどういうこと！？</p>
+<p><br></p>
+<p>原因は、カギを登録するときの「種類」でした。<br>
+登録の画面には、Secret（シークレット）にするかどうかを選ぶところがあります。</p>
+<p><img src="https://kyownruby.github.io/note-assets/articles/20261216_tsuuchi_gakari/20_cf_secret_checkbox.png" alt="シークレットを選ぶところ"></p>
+<p>ここにチェックを入れないままにしていると、私の場合は、通知係を更新したタイミングで消えてしまいました。<br>
+チェックを入れて、Secret（シークレット）にしておけば、更新しても残ります。</p>
+<p>私は、このチェックの存在に気付いていなかったんです🤭</p>
+<p><img src="https://kyownruby.github.io/note-assets/articles/20261216_tsuuchi_gakari/21_cf_secrets_keys.png" alt="カギ3つをシークレットにして追加する画面"></p>
+<p>登録が終わると、値が隠れた状態で並びます。</p>
+<p><img src="https://kyownruby.github.io/note-assets/articles/20261216_tsuuchi_gakari/22_cf_secrets_saved.png" alt="登録後の一覧"></p>
+<p><br></p>
+<p>カギを入れるときは、場所と種類。<br>
+この2つだけ気をつければ、私と同じところでは止まらないはずです🌸</p>
+<p><br></p>
+<h2>🚀 50秒の誤差は…</h2>
+<p>やっと、ちゃんと届くようになりました。<br>
+でも、もうひとつ気になることがあったんです。</p>
+<p>通知が、大体1分おくれで届く感じ。<br>
+リマインドなんだから、これくらいでもいいのかもしれません。</p>
+<p>でも…<br>
+プッシュ通知で50秒の遅れは正しくない！（<s>二階堂ヒロ</s>）</p>
+<p><img src="https://kyownruby.github.io/note-assets/articles/20261216_tsuuchi_gakari/23_kyown_illust.png" alt=""></p>
+<p>何とかしたい、と思いました。</p>
+<p><br></p>
+<p>ログを見てみると、理由が分かりました。<br>
+毎分動く設定にした通知係は、毎分ぴったり0秒に動いているわけではなかったんです。<br>
+私の通知係は、毎分48秒ごろに動いていました。</p>
+<p>だから、17:00の通知は17:00:48ごろに届く。<br>
+おくれの正体は、これでした。</p>
+<p><br></p>
+<p>そこで入れたのが、「先回り」です✨</p>
+<ul>
+<li>16:59:48に動いたとき、次の1分ぶん（17:00の通知）も先に見つけておく</li>
+<li>17:00:00になるまで、12秒だけ待つ</li>
+<li>0秒になったら送る</li>
+</ul>
+<p>これで、おくれは約1秒になりました。<br>
+目で見ていても、ほぼぴったりです🥰</p>
+<p>添付ファイルの通知係にも、この先回りは最初から入っています。</p>
+<p><img src="https://kyownruby.github.io/note-assets/articles/20261216_tsuuchi_gakari/24_spacer_shiori.png" alt=""></p>
+<p><br></p>
+<h2>🎯 届いたか確かめる</h2>
+<p>設定が終わったら、テストをします。</p>
+<p>やることはかんたんで、数分後の時刻で予約を1つ入れて、待つだけです。<br>
+時間になって、Discordにメンションつきのメッセージが届けば成功です✨</p>
+<p><br></p>
+<p>ツールがまだ無くても、試せます。<br>
+さっきのデータベースの「コンソール（Console）」に、次の1行を貼って「実行（Execute）」を押してください。</p>
+<pre><code>INSERT INTO reminders (id, text, notify_at) VALUES ('test-1', '通知テスト', '2026-12-20 17:00');</code></pre>
+<p>最後の日時だけ、いまから数分後の時刻に書きかえてくださいね。</p>
+<p><br></p>
+<p>ひとつだけ注意です。<br>
+毎分の設定は、入れてから動き出すまで10分ほどかかることがあります。<br>
+すぐに届かなくても、あわてなくて大丈夫です。<br>
+ブラウザを操作できるAI（Claude Codeなど）を使っているなら、「Discordに通知が届くか見ていて」とお願いしておくのも手です🤭</p>
+<p><br></p>
+<p>届かなかったときは、通知係のログを見ます。</p>
+<p><img src="https://kyownruby.github.io/note-assets/articles/20261216_tsuuchi_gakari/25_cf_logs.png" alt="ログの画面"></p>
+<p>「設定が足りないよ」と出ていたら、さっきの2つを思い出してください。</p>
+<ul>
+<li>カギを入れた場所は合っているか</li>
+<li>カギの種類はSecret（シークレット）になっているか</li>
+</ul>
+<p>私はこの2つで、合わせて2回止まりました😇（ポンコツ）</p>
+<p><br></p>
+<h2>🎁 渡すだけのファイル</h2>
+<p>ここまで読んで、「自分でやるのは大変そう…」と感じた人もいるかもしれません。<br>
+というか実際大変でした🤭</p>
+<p>なので、ファイルを用意しました🌸</p>
+<p>（📁ここに通知係-SPEC.mdを添付）</p>
+<p>使い方は、このファイルをClaude CodeやCodexに渡すだけです。<br>
+ブラウザを操作できるAIなら、ほとんどの作業をAIが進めてくれます。<br>
+そうでないAIでも、作業をひとつずつ案内してくれます。</p>
+<p>ログインやカギの登録みたいに、人の手が必要なところでは、ちゃんと「ここはお願いします」と教えてくれる作りにしています。</p>
+<p><br></p>
+<p>道具箱で配っているDailynの設計書と合わせれば、プッシュ通知付きのDailynも作れます✨</p>
+<p>そして、通知のセリフは自由に変えられます。<br>
+自分のキャラの口調にして、ぜひ「うちの子」に知らせてもらってください🥰</p>
+<p><br></p>
+<h2>🌸 おわりに</h2>
+<p>この記事は、「読めば誰でも作れる」を目指して書きました。<br>
+つまずいたところも、そのまま書いています。<br>
+同じところで止まる人が、ひとりでも減ったらうれしいです🤭</p>
+<p><br></p>
+<p>あなたのツールでは、誰が知らせてくれるんでしょうか🥰<br>
+ぜひ仕組みにしてみてくださいね🌸</p>
+<p>#個人開発 #ClaudeCode #アプリ開発 #AI活用 #生成AI #Claude</p>
+<p><img src="https://kyownruby.github.io/note-assets/common/divider_kyown.png" alt="区切り線"></p>
+<h3>🌸メンバーシップ</h3>
+<p><a href="https://note.com/kyownruby/membership">https://note.com/kyownruby/membership</a></p>
+<h3>🎮新作ゲーム</h3>
+<p><a href="https://abyss-delve.pages.dev/">https://abyss-delve.pages.dev/</a></p>
+<p><img src="https://kyownruby.github.io/note-assets/common/cta_kyown_shiori.gif" alt="最後まで読んでくれてありがとう"></p>
+</div>
+<script>
+document.getElementById('copyBtn').addEventListener('click', () => {
+  const msg = document.getElementById('msg');
+  const range = document.createRange();
+  range.selectNodeContents(document.getElementById('article'));
+  const sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  sel.removeAllRanges();
+  msg.textContent = ok ? '✅ コピーしたよ！noteの下書きに Ctrl+V してね' : '⚠️ コピーできなかったよ。Ctrl+A → Ctrl+C で試してね';
+});
+</script>
+</body>
+</html>
