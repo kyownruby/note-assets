@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>自作ツールに「通知係」を足すレシピ🔔 ―― AIに渡すだけのファイルつき</title>
+<style>
+body{max-width:680px;margin:0 auto;padding:0 16px 40px;font:16px/1.8 sans-serif;color:#222}
+.bar{position:sticky;top:0;background:#fff;padding:12px 0;border-bottom:1px solid #eee;display:flex;gap:12px;align-items:center}
+.bar button{font-size:16px;padding:10px 20px;border:0;border-radius:8px;background:#E8899F;color:#fff;cursor:pointer}
+.bar span{font-size:14px;color:#666}
+img{max-width:100%;height:auto}
+pre{white-space:pre-wrap;word-break:break-all;background:#f5f5f5;padding:12px;border-radius:6px}
+</style>
+</head>
+<body>
+<div class="bar"><button id="copyBtn" type="button">📋 記事をコピー</button><span id="msg">押したら、noteの下書きに Ctrl+V してね</span></div>
+<div id="article">
+<p>テスト1：画像を2枚つづけて（A→B）</p>
+<p><img src="https://kyownruby.github.io/note-assets/articles/20261216_tsuuchi_gakari/05_discord_create_server.png" alt=""></p>
+<p><img src="https://kyownruby.github.io/note-assets/articles/20261216_tsuuchi_gakari/06_discord_server_name.png" alt=""></p>
+<p>テスト2：画像を3枚つづけて（A→B→C）</p>
+<p><img src="https://kyownruby.github.io/note-assets/articles/20261216_tsuuchi_gakari/05_discord_create_server.png" alt=""></p>
+<p><img src="https://kyownruby.github.io/note-assets/articles/20261216_tsuuchi_gakari/06_discord_server_name.png" alt=""></p>
+<p><img src="https://kyownruby.github.io/note-assets/articles/20261216_tsuuchi_gakari/07_discord_create_channel.png" alt=""></p>
+<p>テスト3：画像・文章・画像（A→文章→B）</p>
+<p><img src="https://kyownruby.github.io/note-assets/articles/20261216_tsuuchi_gakari/05_discord_create_server.png" alt=""></p>
+<p>あいだの文章</p>
+<p><img src="https://kyownruby.github.io/note-assets/articles/20261216_tsuuchi_gakari/06_discord_server_name.png" alt=""></p>
+<p>テスト4：画像・空行・画像（A→空行→B）</p>
+<p><img src="https://kyownruby.github.io/note-assets/articles/20261216_tsuuchi_gakari/05_discord_create_server.png" alt=""></p>
+<p><br></p>
+<p><img src="https://kyownruby.github.io/note-assets/articles/20261216_tsuuchi_gakari/06_discord_server_name.png" alt=""></p>
+<p>テスト5：1つの段落に画像2枚（A→B）</p>
+<p><img src="https://kyownruby.github.io/note-assets/articles/20261216_tsuuchi_gakari/05_discord_create_server.png" alt=""><img src="https://kyownruby.github.io/note-assets/articles/20261216_tsuuchi_gakari/06_discord_server_name.png" alt=""></p>
+<p>おわり</p>
+</div>
+<script>
+document.getElementById('copyBtn').addEventListener('click', () => {
+  const msg = document.getElementById('msg');
+  const range = document.createRange();
+  range.selectNodeContents(document.getElementById('article'));
+  const sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  sel.removeAllRanges();
+  msg.textContent = ok ? '✅ コピーしたよ！noteの下書きに Ctrl+V してね' : '⚠️ コピーできなかったよ。Ctrl+A → Ctrl+C で試してね';
+});
+</script>
+</body>
+</html>
