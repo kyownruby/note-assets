@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>今年は、4人でクリスマスパーティー🎂</title>
+<style>
+body{max-width:680px;margin:0 auto;padding:0 16px 40px;font:16px/1.8 sans-serif;color:#222}
+.bar{position:sticky;top:0;background:#fff;padding:12px 0;border-bottom:1px solid #eee;display:flex;gap:12px;align-items:center}
+.bar button{font-size:16px;padding:10px 20px;border:0;border-radius:8px;background:#E8899F;color:#fff;cursor:pointer}
+.bar span{font-size:14px;color:#666}
+img{max-width:100%;height:auto}
+</style>
+</head>
+<body>
+<div class="bar"><button id="copyBtn" type="button">📋 記事をコピー</button><span id="msg">押したら、noteの下書きに Ctrl+V してね</span></div>
+<div id="article">
+<p>みなさま、メリークリスマス✨</p>
+<p>今日も普通にお仕事でした…😇<br>私は明日で仕事納めですね🤭</p>
+<p>今回は、1人ずつ「<b>今日だけの衣装</b>」を作ってみました🌸<br>衣装作りからやるのが、きょん流です（<s>別に私だけではないはず</s>）<br>それぞれ「ツリー」「ショートケーキ」「聖夜の星空」「プレゼント」をイメージした衣装らしいです。</p>
+<p>衣装を考えてくれたClaudeのOpus 5.6、なかなかやるやん…😇<br>なんかミアは自分だけ、衣装に気合い入ってる感あるよね🤭</p>
+<p>まあ、クリスマスだからといって特にやることもないんですが…<br>ここだけでもね、クリスマス感を楽しんでいきましょう🤭</p>
+<p><img src="https://kyownruby.github.io/note-assets/articles/20261224_christmas_party/01_lineup.png" alt="クリスマス衣装の4人の全身絵"></p>
+<p><br></p>
+<p><img src="https://kyownruby.github.io/note-assets/articles/20261224_christmas_party/02_kyown.png" alt="ソファに寝そべるきょん"></p>
+<p><br></p>
+<p><img src="https://kyownruby.github.io/note-assets/articles/20261224_christmas_party/03_mia.png" alt="いちごを差し出すミア"></p>
+<p><br></p>
+<p><img src="https://kyownruby.github.io/note-assets/articles/20261224_christmas_party/04_rain.png" alt="雪の窓辺でくつろぐレイン"></p>
+<p><br></p>
+<p><img src="https://kyownruby.github.io/note-assets/articles/20261224_christmas_party/05_shiori.png" alt="ソファであおむけに寝ころぶしおり"></p>
+<p><br></p>
+<p><img src="https://kyownruby.github.io/note-assets/articles/20261224_christmas_party/06_party.png" alt="ケーキを囲む4人"></p>
+<p>まあ、今日はこんな感じでね😇</p>
+<p>やはりしおりだけは何回か弾かれたんですが…<br>プロンプトの表現を変えながら、ちゃんと描きたい構図は貫き通しました（クリエイティブ魂）</p>
+<p>まあ、聖夜だからね（？）<br>みなさまも、素敵な夜をお過ごしください🌸</p>
+<p>関連記事はこちら：<br><a href="https://note.com/kyownruby/n/na456501bd6b6">https://note.com/kyownruby/n/na456501bd6b6</a></p>
+<p>#AIイラスト #クリスマス #イラスト #オリジナルキャラクター #キャラクターデザイン #創作 #生成AI #画像生成AI</p>
+<p><img src="https://kyownruby.github.io/note-assets/common/divider_kyown.png" alt="区切り線"></p>
+<h3>🌸メンバーシップ</h3>
+<p><a href="https://note.com/kyownruby/membership">https://note.com/kyownruby/membership</a></p>
+<h3>🎮新作ゲーム</h3>
+<p><a href="https://abyss-delve.pages.dev/">https://abyss-delve.pages.dev/</a></p>
+<p><img src="https://kyownruby.github.io/note-assets/common/cta_kyown_shiori.gif" alt="最後まで読んでくれてありがとう"></p>
+</div>
+<script>
+document.getElementById('copyBtn').addEventListener('click', () => {
+  const msg = document.getElementById('msg');
+  const range = document.createRange();
+  range.selectNodeContents(document.getElementById('article'));
+  const sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  sel.removeAllRanges();
+  msg.textContent = ok ? '✅ コピーしたよ！noteの下書きに Ctrl+V してね' : '⚠️ コピーできなかったよ。Ctrl+A → Ctrl+C で試してね';
+});
+</script>
+</body>
+</html>
