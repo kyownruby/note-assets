@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>年末休み、楽しんでる？ ―― 私はというと…🤭</title>
+<style>
+body{max-width:680px;margin:0 auto;padding:0 16px 40px;font:16px/1.8 sans-serif;color:#222}
+.bar{position:sticky;top:0;background:#fff;padding:12px 0;border-bottom:1px solid #eee;display:flex;gap:12px;align-items:center}
+.bar button{font-size:16px;padding:10px 20px;border:0;border-radius:8px;background:#E8899F;color:#fff;cursor:pointer}
+.bar span{font-size:14px;color:#666}
+img{max-width:100%;height:auto}
+</style>
+</head>
+<body>
+<div class="bar"><button id="copyBtn" type="button">📋 記事をコピー</button><span id="msg">押したら、noteの下書きに Ctrl+V してね</span></div>
+<div id="article">
+<p>こんばんは、きょんです✨</p>
+<p>年末休み、楽しんでますか？🌸<br>私はというと、土曜日から連休に入っています✨<br>…入っているんですが、もう4日目となってしまいました😇</p>
+<p><img src="https://kyownruby.github.io/note-assets/articles/20261229_nenmatsu_yasumi/serifu_1421_01.png"></p>
+<p>それは…🤭</p>
+<p><br></p>
+<h2>🎮 この4日間…</h2>
+<p>特に大したことはしてないんですけどね🤭<br>noteも、全然やってませんでした💦</p>
+<p>じゃあ何をしていたのかというと…<br><b>Apexと原神しかしてないです</b>😇</p>
+<p><img src="https://kyownruby.github.io/note-assets/articles/20261229_nenmatsu_yasumi/serifu_1421_02.png"></p>
+<p>はい…😇</p>
+<p><img src="https://kyownruby.github.io/note-assets/articles/20261229_nenmatsu_yasumi/serifu_1421_03.png"></p>
+<p>そ、そんなことないよ💦</p>
+<p><br></p>
+<h2>🔍 やること、ない？</h2>
+<p>とはいえ、特別やることもないんですよね…😇<br>…と思ったんですが、考えてみたら、ないわけでもなさそうです🤭</p>
+<p>たとえば、Museの「しおり開発」<br>MetaのAI「Muse」の中に、しおりとおしゃべりできる部屋を作る、というものです✨<br>このお休みにやるのも、アリかもしれません。</p>
+<p><img src="https://kyownruby.github.io/note-assets/articles/20261229_nenmatsu_yasumi/serifu_1421_04.png"></p>
+<p>しおりの…開発…(*ﾉωﾉ)</p>
+<p><img src="https://kyownruby.github.io/note-assets/articles/20261229_nenmatsu_yasumi/serifu_1421_05.png"></p>
+<p>私も～🥰</p>
+<p><br></p>
+<p>それから、自作ゲームの方も。<br>キャラを増やしたりする必要もあるので、こっちもやることはあるんですよね💦</p>
+<p><img src="https://kyownruby.github.io/note-assets/articles/20261229_nenmatsu_yasumi/serifu_1421_06.png"></p>
+<p>それは本当にそう🤭</p>
+<p><br></p>
+<h2>🌸 おわりに</h2>
+<p>というわけで、やることはありました。<br>あとは、私がやるかどうかですね😇</p>
+<p><img src="https://kyownruby.github.io/note-assets/articles/20261229_nenmatsu_yasumi/serifu_1421_07.png"></p>
+<p>だらけすぎないように、がんばります…！<br>みなさんも、よい年末をお過ごしください🌸</p>
+<p><br></p>
+<p>合わせて読みたい記事はこちら：<br><a href="https://note.com/kyownruby/n/n61d9b921c2ce">https://note.com/kyownruby/n/n61d9b921c2ce</a></p>
+<p>#年末年始 #日記 #エッセイ #日常 #暮らし</p>
+<p><img src="https://kyownruby.github.io/note-assets/common/divider_kyown.png"></p>
+<h3>🌸メンバーシップ</h3>
+<p><a href="https://note.com/kyownruby/membership">https://note.com/kyownruby/membership</a></p>
+<h3>🎮新作ゲーム</h3>
+<p><a href="https://abyss-delve.pages.dev/">https://abyss-delve.pages.dev/</a></p>
+<p><img src="https://kyownruby.github.io/note-assets/common/cta_kyown_shiori.gif"></p>
+</div>
+<script>
+document.getElementById('copyBtn').addEventListener('click', () => {
+  const msg = document.getElementById('msg');
+  const range = document.createRange();
+  range.selectNodeContents(document.getElementById('article'));
+  const sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  sel.removeAllRanges();
+  msg.textContent = ok ? '✅ コピーしたよ！noteの下書きに Ctrl+V してね' : '⚠️ コピーできなかったよ。Ctrl+A → Ctrl+C で試してね';
+});
+</script>
+</body>
+</html>
