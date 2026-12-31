@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>あけましておめでとう🎍 ―― 今年も、4人でよろしくね</title>
+<style>
+body{max-width:680px;margin:0 auto;padding:0 16px 40px;font:16px/1.8 sans-serif;color:#222}
+.bar{position:sticky;top:0;background:#fff;padding:12px 0;border-bottom:1px solid #eee;display:flex;gap:12px;align-items:center}
+.bar button{font-size:16px;padding:10px 20px;border:0;border-radius:8px;background:#E8899F;color:#fff;cursor:pointer}
+.bar span{font-size:14px;color:#666}
+img{max-width:100%;height:auto}
+</style>
+</head>
+<body>
+<div class="bar"><button id="copyBtn" type="button">📋 記事をコピー</button><span id="msg">押したら、noteの下書きに Ctrl+V してね</span></div>
+<div id="article">
+<p>あけましておめでとうございます🎍<br>去年はお世話になりました🌸</p>
+<p>みんなのおかげで、今年もnoteで新年を迎えることができました🥰</p>
+<p><img src="https://kyownruby.github.io/note-assets/articles/20261231_newyear2027/01_kyown.jpg"></p>
+<p><br></p>
+<h2>🌱 今年は…</h2>
+<p>去年は、Live2D（イラストを動かせる技術です。疑似的だけど）を作ることができたので…<br>今年こそは、3Dモデルと動画作りを頑張りたいなと思っています🤭</p>
+<p><img src="https://kyownruby.github.io/note-assets/articles/20261231_newyear2027/02_mia.jpg"></p>
+<p>それから、ゲームも作りたいですね✨</p>
+<p><img src="https://kyownruby.github.io/note-assets/articles/20261231_newyear2027/03_rain.jpg"></p>
+<p><br></p>
+<h2>🍵 お正月</h2>
+<p>お正月も、多分ゆっくり過ごすと思います😇</p>
+<p><img src="https://kyownruby.github.io/note-assets/articles/20261231_newyear2027/04_shiori.jpg"></p>
+<p>今年も、4人でよろしくお願いいたします🌸</p>
+<p><img src="https://kyownruby.github.io/note-assets/articles/20261231_newyear2027/05_all.jpg"></p>
+<p>関連記事はこちら：</p>
+<p><a href="https://note.com/kyownruby/n/n0c5c07aa3d60">https://note.com/kyownruby/n/n0c5c07aa3d60</a></p>
+<p>#新年 #正月 #新年のご挨拶 #note書き初め #日記 #エッセイ #イラスト #AIイラスト</p>
+<p><img src="https://kyownruby.github.io/note-assets/common/divider_kyown.png"></p>
+<h3>🌸メンバーシップ</h3>
+<p><a href="https://note.com/kyownruby/membership">https://note.com/kyownruby/membership</a></p>
+<h3>🎮新作ゲーム</h3>
+<p><a href="https://abyss-delve.pages.dev/">https://abyss-delve.pages.dev/</a></p>
+<p><img src="https://kyownruby.github.io/note-assets/common/cta_kyown_shiori.gif"></p>
+</div>
+<script>
+document.getElementById('copyBtn').addEventListener('click', () => {
+  const msg = document.getElementById('msg');
+  const range = document.createRange();
+  range.selectNodeContents(document.getElementById('article'));
+  const sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  sel.removeAllRanges();
+  msg.textContent = ok ? '✅ コピーしたよ！noteの下書きに Ctrl+V してね' : '⚠️ コピーできなかったよ。Ctrl+A → Ctrl+C で試してね';
+});
+</script>
+</body>
+</html>
